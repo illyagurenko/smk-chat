@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Сессия — SMK-chat</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <!-- Y2K Шрифты -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+</head>
+<body class="room-page">
+
+<!-- ===== ЭКРАН ПЕРЕД ВХОДОМ ===== -->
+<div id="pre-join-screen" class="pre-join-screen">
+    <div class="pre-join-card">
+        <div class="logo small">
+            <span class="material-icons-round logo-icon">graphic_eq</span>
+            <span class="logo-text">SMK-chat</span>
+        </div>
+
+        <div class="preview-container">
+            <video id="preview-video" autoplay muted playsinline></video>
+            <div id="preview-avatar" class="preview-avatar" style="display:none">
+                <span class="material-icons-round">videocam_off</span>
+            </div>
+        </div>
+
+        <div class="preview-controls">
+            <button class="ctrl-btn" id="pre-mic-btn" onclick="togglePreMic()">
+                <span class="material-icons-round">mic</span>
+            </button>
+            <button class="ctrl-btn" id="pre-cam-btn" onclick="togglePreCam()">
+                <span class="material-icons-round">videocam</span>
+            </button>
+        </div>
+
+        <input type="text" id="user-name-input"
+               class="name-input"
+               placeholder="Идентификатор пользователя"
+               maxlength="30"
+               onkeydown="if(event.key==='Enter') joinMeeting()">
+
+        <button class="btn btn-primary btn-join" onclick="joinMeeting()">
+            <span class="material-icons-round">login</span>
+            Подключиться
+        </button>
+
+        <div class="room-info">
+            <span class="room-code" th:text="${roomId}"></span>
+            <button class="copy-btn" onclick="copyRoomLink()">
+                <span class="material-icons-round">content_copy</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ===== ОСНОВНОЙ ЭКРАН КОМНАТЫ ===== -->
+<div id="room-screen" class="room-screen" style="display:none">
+
+    <!-- Верхняя панель -->
+    <div class="room-header">
+        <div class="header-left">
+            <span class="material-icons-round logo-icon-sm">graphic_eq</span>
+            <span class="room-id" th:text="${roomId}"></span>
+            <button class="icon-btn small" onclick="copyRoomLink()" title="Скопировать ссылку">
+                <span class="material-icons-round">content_copy</span>
+            </button>
+        </div>
+        <div class="header-right">
+            <span id="ws-status" class="ws-status" title="Сигналинг"></span>
+            <span id="participant-count" class="participant-count">
+                <span class="material-icons-round">people_alt</span>
+                <span id="count-number">1</span>
+            </span>
+            <span id="meeting-timer" class="meeting-timer">00:00</span>
+        </div>
+    </div>
+
+    <!-- Основная область -->
+    <div class="room-body">
+        <!-- Сетка видео -->
+        <div class="video-area">
+            <div id="video-grid" class="video-grid"></div>
+        </div>
+
+        <!-- Панель чата -->
+        <div id="chat-panel" class="chat-panel">
+            <div class="chat-header">
+                <h3>ТЕРМИНАЛ / ЧАТ</h3>
+                <button class="icon-btn" onclick="app.toggleChat()">
+                    <span class="material-icons-round">close</span>
+                </button>
+            </div>
+            <div id="chat-messages" class="chat-messages"></div>
+            <div class="chat-input-area">
+                <input type="text" id="chat-input"
+                       placeholder="Ввод команды..."
+                       onkeydown="if(event.key==='Enter') app.sendChat()">
+                <button class="send-btn" onclick="app.sendChat()">
+                    <span class="material-icons-round">send</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Панель инструментов -->
+    <div class="toolbar">
+        <div class="toolbar-center">
+            <button class="tool-btn" id="mic-btn" onclick="app.toggleMic()" title="Микрофон">
+                <span class="material-icons-round">mic</span>
+            </button>
+            <button class="tool-btn" id="cam-btn" onclick="app.toggleCamera()" title="Камера">
+                <span class="material-icons-round">videocam</span>
+            </button>
+            <button class="tool-btn" id="screen-btn" onclick="app.toggleScreenShare()" title="Демонстрация экрана">
+                <span class="material-icons-round">screen_share</span>
+            </button>
+            <button class="tool-btn" id="chat-btn" onclick="app.toggleChat()" title="Чат">
+                <span class="material-icons-round">chat</span>
+                <span id="chat-badge" class="badge" style="display:none">0</span>
+            </button>
+            <button class="tool-btn danger" id="leave-btn" onclick="app.leave()" title="Отключиться">
+                <span class="material-icons-round">power_settings_new</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<script th:inline="javascript">
+    window.ROOM_ID = /*[[${roomId}]]*/ '';
+</script>
+<script type="module" src="/js/room.js"></script>
+</body>
+</html>

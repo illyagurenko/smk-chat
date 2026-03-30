@@ -1,0 +1,50 @@
+# --- ОБЩИЕ НАСТРОЙКИ СЕРВЕРА ---
+server:
+  port: 8080 # Порт, на котором будет "слушать"  бэкенд (на VPS обычно стоит 8080, а Nginx перекидывает на него трафик с 80/443)
+
+# --- НАСТРОЙКИ SPRING FRAMEWORK ---
+spring:
+  thymeleaf:
+    cache: false # ВАЖНО: Выключает кэширование HTML-шаблонов.
+      # Для разработки это супер (изменил HTML -> обновил страницу -> увидел результат).
+    # НО: На VPS (в продакшене) лучше поставить 'true', чтобы сервер не перечитывал файлы с диска каждый раз.
+
+# --- МОНИТОРИНГ (Spring Boot Actuator) ---
+# Эти настройки позволяют следить за здоровьем сервера.
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info # Открывает доступ к URL /actuator/health и /actuator/info
+  endpoint:
+    health:
+      show-details: when_authorized # Показывает подробности (место на диске, БД) только если ты авторизован
+
+# --- ИНФОРМАЦИЯ О ПРИЛОЖЕНИИ ---
+# Эти данные будут отображаться по адресу /actuator/info
+info:
+  app:
+    name: SMK-chat
+    description: Видеокомнаты mesh + опционально LiveKit SFU
+
+# --- КАСТОМНЫЕ НАСТРОЙКИ (SMK-CHAT) ---
+# поля, которые "присасываются" в класс SmkChatProperties.java
+smkchat:
+  max-participants-per-room: 32      # Лимит людей (чтобы VPS не "вскипел")
+  max-room-id-length: 64            # Защита от слишком длинных URL
+  max-user-id-length: 96            # Лимит на ID пользователя
+  max-user-name-length: 40          # Лимит на имя (чтобы UI не развалился от имени в 200 букв)
+  max-chat-message-length: 2000     # Защита от спама огромными текстами
+
+  # Настройка безопасности WebSocket:
+  # На VPS здесь ОБЯЗАТЕЛЬНО должно быть: https://smk-chat.com
+  # Значение "*" позволяет подключаться откуда угодно (удобно для тестов)
+  websocket-allowed-origins: ${WEBSOCKET_ALLOWED_ORIGINS:*}
+
+# --- НАСТРОЙКИ LIVEKIT (SFU) ---
+# Эти поля попадают в LiveKitProperties.java
+livekit:
+  # Формат ${ИМЯ_ПЕРЕМЕННОЙ:значение_по_умолчанию}
+  url: ${LIVEKIT_URL:ws://localhost:7880}
+  api-key: ${LIVEKIT_API_KEY:devkey}
+  api-secret: ${LIVEKIT_API_SECRET:secret}

@@ -1,0 +1,239 @@
+/* ============================================================
+   Комната видеозвонка: сетка, чат, тулбар, тосты, адаптив.
+   Подключается через @import из style.css
+   ============================================================ */
+.room-screen {
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* --- Заголовок --- */
+.room-header {
+    height: 40px;
+    padding: 0 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: #000; border-bottom: 2px solid var(--primary);
+    box-shadow: 0 0 10px rgba(0,255,204,0.2);
+}
+.header-left, .header-right { display: flex; align-items: center; gap: 15px; }
+.logo-icon-sm { font-size: 20px; color: var(--primary); text-shadow: 0 0 5px var(--primary); }
+.room-id { font-size: 12px; color: var(--text); background: rgba(0,255,204,0.1); padding: 2px 8px; border: 1px solid var(--primary); }
+.icon-btn { background: none; color: var(--primary); transition: 0.2s; }
+.icon-btn:hover { color: var(--text); text-shadow: 0 0 8px var(--text); }
+
+.participant-count { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--secondary); font-weight: bold; }
+.meeting-timer { font-size: 14px; color: var(--danger); font-family: 'Orbitron', sans-serif; text-shadow: 0 0 5px var(--danger); }
+
+.ws-status {
+    font-size: 10px;
+    color: var(--text-secondary);
+    max-width: 120px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.ws-status.ws-reconnecting { color: var(--danger); text-shadow: 0 0 4px var(--danger); }
+.ws-status.ws-failed { color: var(--danger); font-weight: bold; }
+
+/* --- Основная область --- */
+.room-body { flex: 1; display: flex; overflow: hidden; }
+
+/* --- Сетка видео --- */
+.video-area { flex: 1; padding: 15px; display: flex; min-height: 0; min-width: 0; }
+/* align-content: center обрезал нижний ряд при 4 участниках — stretch заполняет область */
+.video-grid {
+    flex: 1;
+    display: grid;
+    gap: 15px;
+    align-content: stretch;
+    justify-content: stretch;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    min-width: 0;
+}
+
+.video-tile {
+    position: relative;
+    background: #000;
+    border: 2px solid var(--border-dark);
+    box-shadow: 5px 5px 0 rgba(0,0,0,0.5);
+    overflow: hidden;
+    min-width: 0;
+    min-height: 0;
+    width: 100%; /* Чтобы тайл растягивался на всю ячейку 1fr */
+}
+.video-tile.speaking { border-color: var(--primary); box-shadow: var(--glow); }
+
+.video-tile video { width: 100%; height: 100%; object-fit: cover; filter: contrast(1.1);
+    position: relative;
+    z-index: 1;}
+.video-tile.local video { transform: scaleX(-1); }
+.video-tile.camera-off video { visibility: hidden; }
+
+/* Сканирующая линия поверх видео */
+.video-tile::after {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(rgba(0, 255, 204, 0.05) 50%, transparent 50%);
+    background-size: 100% 4px; pointer-events: none;
+    z-index: 5;
+}
+
+.tile-avatar {
+    position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+    background: repeating-linear-gradient(45deg, #000, #000 10px, #1a001a 10px, #1a001a 20px);
+}
+.video-tile.camera-off .tile-avatar { display: flex; }
+
+.avatar-circle {
+    width: 80px; height: 80px;
+    border: 3px solid var(--secondary);
+    background: #000; color: var(--secondary);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 30px; font-family: 'Orbitron', sans-serif;
+    box-shadow: var(--glow-magenta); text-shadow: 0 0 10px var(--secondary);
+}
+
+.tile-overlay {
+    position: absolute; bottom: 0; left: 0; width: 100%;
+    padding: 5px 10px; background: rgba(0, 0, 0, 0.8);
+    border-top: 1px solid var(--primary);
+    display: flex; align-items: center; justify-content: space-between;
+    z-index: 10;
+}
+.tile-name { font-size: 11px; font-family: 'Orbitron', sans-serif; color: var(--primary); text-transform: uppercase; }
+.tile-mic-off { display: none; color: var(--danger); text-shadow: 0 0 5px var(--danger); }
+.video-tile.mic-off .tile-mic-off { display: flex; }
+
+/* --- Панель чата (Терминал) --- */
+.chat-panel {
+    width: 0; overflow: hidden;
+    background: #000; border-left: 2px solid var(--primary);
+    display: flex; flex-direction: column; transition: width 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.chat-panel.open { width: 350px; box-shadow: -10px 0 20px rgba(0, 255, 204, 0.1); }
+
+.chat-header {
+    padding: 10px; background: var(--primary); color: #000;
+    display: flex; align-items: center; justify-content: space-between;
+}
+.chat-header h3 { font-size: 14px; font-weight: bold; }
+.chat-header .icon-btn { color: #000; }
+.chat-header .icon-btn:hover { background: #000; color: var(--primary); }
+
+.chat-messages {
+    flex: 1; overflow-y: auto; padding: 15px; display: flex; flex-direction: column; gap: 12px;
+}
+.chat-messages::-webkit-scrollbar { width: 8px; }
+.chat-messages::-webkit-scrollbar-track { background: #000; border-left: 1px solid var(--border-dark); }
+.chat-messages::-webkit-scrollbar-thumb { background: var(--primary); }
+
+.chat-msg { display: flex; flex-direction: column; gap: 2px; }
+.chat-msg.own { align-items: flex-end; }
+
+.chat-msg-header { display: flex; align-items: baseline; gap: 10px; }
+.chat-msg-name { font-size: 10px; color: var(--secondary); font-family: 'Orbitron', sans-serif; text-transform: uppercase; }
+.chat-msg.own .chat-msg-name { color: var(--primary); }
+.chat-msg-time { font-size: 10px; color: #555; }
+
+.chat-msg-body {
+    font-size: 13px; padding: 8px 12px;
+    border: 1px solid var(--secondary); background: rgba(255,0,255,0.05);
+    color: var(--text); max-width: 90%; word-wrap: break-word;
+}
+.chat-msg.own .chat-msg-body {
+    border-color: var(--primary); background: rgba(0,255,204,0.05); text-align: right;
+}
+
+.chat-msg.system { align-items: center; }
+.chat-msg.system .chat-msg-body {
+    background: transparent; border: none; color: #00ff00; /* Ярко зеленый для системы */
+    font-size: 11px; padding: 2px; text-transform: uppercase; border-bottom: 1px dashed #00ff00;
+}
+
+.chat-input-area {
+    padding: 10px; border-top: 1px solid var(--primary); display: flex; gap: 5px; background: #000;
+}
+.chat-input-area input {
+    flex: 1; padding: 8px 10px; border: 1px solid var(--primary); background: #000;
+    color: var(--primary); font-size: 13px; outline: none;
+}
+.chat-input-area input::placeholder { color: rgba(0,255,204,0.3); }
+.chat-input-area input:focus { box-shadow: inset 0 0 5px rgba(0,255,204,0.5); }
+
+.send-btn {
+    width: 40px; background: var(--primary); color: #000;
+    display: flex; align-items: center; justify-content: center;
+}
+.send-btn:hover { background: #fff; box-shadow: 0 0 10px #fff; }
+
+/* --- Панель инструментов --- */
+.toolbar {
+    height: 80px; display: flex; align-items: center; justify-content: center;
+    background: #000; border-top: 2px solid var(--primary);
+    box-shadow: 0 -5px 15px rgba(0,255,204,0.1);
+}
+
+.toolbar-center { display: flex; gap: 20px; }
+
+.tool-btn {
+    width: 50px; height: 50px;
+    background: #000; border: 2px solid var(--border-dark); color: var(--text);
+    display: flex; align-items: center; justify-content: center;
+    transition: all var(--transition); position: relative;
+    box-shadow: 3px 3px 0 rgba(0,0,0,0.8);
+}
+.tool-btn:hover { border-color: var(--primary); color: var(--primary); box-shadow: var(--glow); transform: translateY(-2px); }
+.tool-btn.off { border-color: var(--danger); color: var(--danger); }
+.tool-btn.off:hover { box-shadow: var(--glow-danger); color: #fff; background: var(--danger); }
+.tool-btn.active { border-color: var(--secondary); color: var(--secondary); box-shadow: var(--glow-magenta); }
+
+.tool-btn.danger { border-color: var(--danger); color: var(--danger); width: 80px; }
+.tool-btn.danger:hover { background: var(--danger); color: #000; box-shadow: 0 0 15px var(--danger); }
+.tool-btn .material-icons-round { font-size: 24px; }
+
+.badge {
+    position: absolute; top: -8px; right: -8px; min-width: 20px; height: 20px;
+    background: var(--danger); color: #000; font-size: 11px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center; padding: 0 5px;
+    border: 1px solid #000; box-shadow: 0 0 5px var(--danger);
+}
+
+/* ============================================================
+   АДАПТИВНОСТЬ
+   ============================================================ */
+@media (max-width: 768px) {
+    .landing-hero h1 { font-size: 24px; }
+    .landing-actions { grid-template-columns: 1fr; }
+    .chat-panel.open { width: 100%; position: absolute; right: 0; top: 40px; bottom: 80px; z-index: 100; border-left: none; }
+    .toolbar-center { gap: 10px; }
+    .tool-btn { width: 44px; height: 44px; }
+    .tool-btn.danger { width: 60px; }
+    .action-card { padding: 20px; }
+}
+
+/* ============================================================
+   УВЕДОМЛЕНИЯ
+   ============================================================ */
+.toast {
+    position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%);
+    background: #000; border: 2px solid var(--secondary); color: var(--secondary);
+    padding: 10px 20px; font-family: 'Orbitron', sans-serif; font-size: 12px;
+    z-index: 999; box-shadow: var(--glow-magenta); text-transform: uppercase;
+    animation: glitchIn 0.3s ease, glitchOut 0.3s ease 2.5s forwards;
+}
+
+@keyframes glitchIn {
+    0% { opacity: 0; transform: translateX(-50%) translateY(20px) scale(0.9); }
+    50% { transform: translateX(-52%) translateY(-5px) scale(1.1); filter: invert(1); }
+    100% { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); filter: invert(0); }
+}
+@keyframes glitchOut {
+    to { opacity: 0; transform: translateX(-50%) translateY(20px); }
+}
+
+@keyframes fadeOut {
+    from { opacity: 1; transform: scale(1); }
+    to   { opacity: 0; transform: scale(0.9); }
+}

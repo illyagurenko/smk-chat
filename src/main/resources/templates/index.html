@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SMK-chat</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <!-- Подключаем шрифты в стиле Y2K / Cyberpunk -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+</head>
+<body class="landing-page">
+
+<div class="landing-container">
+    <div class="landing-header">
+        <div class="logo">
+            <span class="material-icons-round logo-icon">graphic_eq</span>
+            <span class="logo-text">SMK-chat</span>
+        </div>
+    </div>
+
+    <div class="landing-content">
+        <div class="landing-hero">
+            <h1>Видеовстречи нового уровня</h1>
+            <p class="subtitle">Инициируйте соединение или введите протокол доступа — безопасно, быстро, анонимно</p>
+        </div>
+
+        <div class="landing-actions">
+            <div class="action-card create-card">
+                <span class="material-icons-round action-icon">add_box</span>
+                <h3>Создать сессию</h3>
+                <p>Сгенерировать новый канал связи и пригласить агентов</p>
+                <button class="btn btn-primary" id="create-btn" onclick="createRoom()">
+                    <span class="material-icons-round">video_call</span>
+                    Инициировать
+                </button>
+            </div>
+
+            <div class="action-card join-card">
+                <span class="material-icons-round action-icon">dns</span>
+                <h3>Подключиться</h3>
+                <p>Введите ключ доступа для синхронизации</p>
+                <div class="join-input-group">
+                    <input type="text" id="room-code-input"
+                           placeholder="XXX-YYYY-ZZZ"
+                           maxlength="12"
+                           onkeydown="if(event.key==='Enter') joinRoom()">
+                    <button class="btn btn-secondary" onclick="joinRoom()">
+                        <span class="material-icons-round">terminal</span>
+                        Войти
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="landing-features">
+        <div class="feature">
+            <span class="material-icons-round">hd</span>
+            <span>HQ Сигнал</span>
+        </div>
+        <div class="feature">
+            <span class="material-icons-round">chat</span>
+            <span>Зашифрованный чат</span>
+        </div>
+        <div class="feature">
+            <span class="material-icons-round">screen_share</span>
+            <span>Трансляция данных</span>
+        </div>
+        <div class="feature">
+            <span class="material-icons-round">security</span>
+            <span>Протокол защиты</span>
+        </div>
+        <div class="feature">
+            <span class="material-icons-round">hub</span>
+            <span>SFU: тот же код в /room-lk/… (LiveKit)</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function createRoom() {
+        const btn = document.getElementById('create-btn');
+        btn.disabled = true;
+        btn.textContent = 'Генерация...';
+
+        try {
+            const res = await fetch('/api/rooms', { method: 'POST' });
+            const data = await res.json();
+            window.location.href = '/room/' + data.roomId;
+        } catch (e) {
+            alert('Сбой генерации канала');
+            btn.disabled = false;
+            btn.innerHTML = '<span class="material-icons-round">video_call</span> Инициировать';
+        }
+    }
+
+    function joinRoom() {
+        const input = document.getElementById('room-code-input');
+        const code = input.value.trim();
+        if (!code) {
+            input.classList.add('error');
+            input.focus();
+            setTimeout(() => input.classList.remove('error'), 2000);
+            return;
+        }
+        window.location.href = '/room/' + code;
+    }
+</script>
+</body>
+</html>

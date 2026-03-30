@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SFU — SMK-chat</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons+Round" rel="stylesheet">
+</head>
+<body class="room-page">
+
+<div id="pre-join-screen" class="pre-join-screen">
+    <div class="pre-join-card">
+        <div class="logo small">
+            <span class="material-icons-round logo-icon">hub</span>
+            <span class="logo-text">SMK-chat SFU</span>
+        </div>
+        <p style="font-size:11px;color:var(--text-secondary);text-align:center;">LiveKit · один поток на участника</p>
+
+        <div class="preview-container">
+            <video id="preview-video" autoplay muted playsinline></video>
+            <div id="preview-avatar" class="preview-avatar" style="display:none">
+                <span class="material-icons-round">videocam_off</span>
+            </div>
+        </div>
+
+        <div class="preview-controls">
+            <button class="ctrl-btn" id="pre-mic-btn" onclick="window.togglePreLkMic()">
+                <span class="material-icons-round">mic</span>
+            </button>
+            <button class="ctrl-btn" id="pre-cam-btn" onclick="window.togglePreLkCam()">
+                <span class="material-icons-round">videocam</span>
+            </button>
+        </div>
+
+        <input type="text" id="user-name-input" class="name-input" placeholder="Имя" maxlength="30"
+               onkeydown="if(event.key==='Enter') window.joinLiveKitRoom()">
+
+        <button class="btn btn-primary btn-join" onclick="window.joinLiveKitRoom()">
+            <span class="material-icons-round">login</span>
+            Войти (SFU)
+        </button>
+
+        <div class="room-info">
+            <span class="room-code" th:text="${roomId}"></span>
+            <button class="copy-btn" onclick="window.copyRoomLkLink()">
+                <span class="material-icons-round">content_copy</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<div id="room-screen" class="room-screen" style="display:none">
+
+    <div class="room-header">
+        <div class="header-left">
+            <span class="material-icons-round logo-icon-sm">hub</span>
+            <span class="room-id" th:text="${roomId}"></span>
+            <span class="room-id" style="border-color:var(--secondary);color:var(--secondary)">SFU</span>
+        </div>
+        <div class="header-right">
+            <span id="participant-count" class="participant-count">
+                <span class="material-icons-round">people_alt</span>
+                <span id="count-number">1</span>
+            </span>
+            <span id="meeting-timer" class="meeting-timer">00:00</span>
+        </div>
+    </div>
+
+    <div class="room-body">
+        <div class="video-area">
+            <div id="video-grid" class="video-grid"></div>
+        </div>
+    </div>
+
+    <div class="toolbar">
+        <div class="toolbar-center">
+            <button class="tool-btn" id="mic-btn" onclick="window.lkToggleMic()" title="Микрофон">
+                <span class="material-icons-round">mic</span>
+            </button>
+            <button class="tool-btn" id="cam-btn" onclick="window.lkToggleCam()" title="Камера">
+                <span class="material-icons-round">videocam</span>
+            </button>
+            <button class="tool-btn danger" id="leave-btn" onclick="window.lkLeave()" title="Отключиться">
+                <span class="material-icons-round">power_settings_new</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<script th:inline="javascript">
+    window.ROOM_ID = /*[[${roomId}]]*/ '';
+</script>
+<script type="module" src="/js/room-lk.js"></script>
+</body>
+</html>
